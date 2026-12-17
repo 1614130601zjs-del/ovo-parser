@@ -255,8 +255,10 @@
                 }
                 return blocks.join("\n\n");
             }
-        ).replace(/<\/?act_curtain\b[^>]*>/gi, "");
+        ).replace(/<\/?act_curtain\b[^>]*>/gi, "")
+         .replace(/(?:[ \\t\\u3000]*\\r?\\n){3,}[ \\t\\u3000]*/g, "\\n\\n");
     }
+
     function extractCachedText(raw) {
         let out = extractCachedTextBase(raw);
         try {
@@ -417,8 +419,11 @@
     function parse(raw, options = {}) {
         const filter = Object.assign({}, defaults, options.filter || {});
         let result = extractCachedText(raw);
-        if (result.parsed && /<\/?act_curtain\b/i.test(result.text)) {
-            result = Object.assign({}, result, { text: stripActCurtainTags(result.text), format: result.format + "+curtain" });
+        if (result.parsed) {
+            const normalized = stripActCurtainTags(result.text);
+            if (normalized !== result.text) {
+                result = Object.assign({}, result, { text: normalized, format: result.format + "+curtain" });
+            }
         }
         if (options.reflow && result.parsed) {
             try { const fixed = restoreBreaks(result.text); if (fixed !== result.text) result = Object.assign({}, result, { text: fixed, format: result.format + "+fmt", reflowed: true }); } catch (_) {}
