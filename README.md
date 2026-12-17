@@ -19,3 +19,5 @@ Parsing runs locally in the browser. The app does not upload or store pasted con
 - Segmented JSON (`seg_1`, `seg_2`, ...)
 
 Includes OVO-compatible tag filtering and optional line-break restoration.
+
+<!-- Cloudflare Pages deployment trigger: 2026-12-17 -->
