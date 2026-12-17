@@ -244,20 +244,19 @@
     // 幕内正文的自然段落换行保持不变。
     function stripActCurtainTags(text) {
         return String(text || "").replace(
-            /<act_curtain\\b[^>]*>[\\s\\S]*?<\\/act_curtain\\s*>(?:[ \\t\\r\\n\\u3000]*<act_curtain\\b[^>]*>[\\s\\S]*?<\\/act_curtain\\s*>)*/gi,
+            /<act_curtain\b[^>]*>[\s\S]*?<\/act_curtain\s*>(?:[ \t\r\n\u3000]*<act_curtain\b[^>]*>[\s\S]*?<\/act_curtain\s*>)*/gi,
             run => {
                 const blocks = [];
-                const blockRe = /<act_curtain\\b[^>]*>([\\s\\S]*?)<\\/act_curtain\\s*>/gi;
+                const blockRe = /<act_curtain\b[^>]*>([\s\S]*?)<\/act_curtain\s*>/gi;
                 let match;
                 while ((match = blockRe.exec(run))) {
                     const body = match[1].trim();
                     if (body) blocks.push(body);
                 }
-                return blocks.join("\\n\\n");
+                return blocks.join("\n\n");
             }
-        ).replace(/<\\/?act_curtain\\b[^>]*>/gi, "");
+        ).replace(/<\/?act_curtain\b[^>]*>/gi, "");
     }
-
     function extractCachedText(raw) {
         let out = extractCachedTextBase(raw);
         try {
