@@ -256,9 +256,8 @@
                 return blocks.join("\n\n");
             }
         ).replace(/<\/?act_curtain\b[^>]*>/gi, "")
-         .replace(/(?:[ \\t\\u3000]*\\r?\\n){3,}[ \\t\\u3000]*/g, "\\n\\n");
+         .replace(/(?:[ \t\u3000]*\r?\n){3,}[ \t\u3000]*/g, "\n\n");
     }
-
     function extractCachedText(raw) {
         let out = extractCachedTextBase(raw);
         try {
