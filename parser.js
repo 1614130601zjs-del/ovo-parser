@@ -239,12 +239,23 @@
         return t.replace(/^\s+/, "");
     }
 
-    // 去掉 OVO 分幕外壳，并把相邻幕之间由标签包裹产生的额外空白归并为普通段落间距。
-    // 只处理 </act_curtain> 与下一幕 <act_curtain> 的交界，不压缩幕内原有段落。
+    // 去掉 OVO 分幕外壳。每幕内部的首尾空白属于标签排版，不应残留在幕间；
+    // 将连续分幕先分别取出并清理边缘空白，再用一个普通段落间距连接。
+    // 幕内正文的自然段落换行保持不变。
     function stripActCurtainTags(text) {
-        return String(text || "")
-            .replace(/<\/act_curtain\s*>[\s\u3000]*<act_curtain\b[^>]*>/gi, "\n\n")
-            .replace(/<\/?act_curtain\b[^>]*>/gi, "");
+        return String(text || "").replace(
+            /<act_curtain\\b[^>]*>[\\s\\S]*?<\\/act_curtain\\s*>(?:[ \\t\\r\\n\\u3000]*<act_curtain\\b[^>]*>[\\s\\S]*?<\\/act_curtain\\s*>)*/gi,
+            run => {
+                const blocks = [];
+                const blockRe = /<act_curtain\\b[^>]*>([\\s\\S]*?)<\\/act_curtain\\s*>/gi;
+                let match;
+                while ((match = blockRe.exec(run))) {
+                    const body = match[1].trim();
+                    if (body) blocks.push(body);
+                }
+                return blocks.join("\\n\\n");
+            }
+        ).replace(/<\\/?act_curtain\\b[^>]*>/gi, "");
     }
 
     function extractCachedText(raw) {
