@@ -8,7 +8,7 @@ Open `index.html` or deploy the repository root as a Cloudflare Pages static sit
 
 ## Privacy
 
-Parsing runs locally in the browser. The app makes no network requests and does not upload or store pasted content.
+Parsing runs locally in the browser. The app does not upload or store pasted content. Custom tag names and the custom thinking-tag name are saved in the current browser's local storage so they remain after refresh; they are not synced across devices. Use “恢复默认标签” to clear them.
 
 ## Supported formats
 
