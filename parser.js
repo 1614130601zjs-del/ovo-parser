@@ -239,6 +239,11 @@
         return t.replace(/^\s+/, "");
     }
 
+    // 去掉 OVO 分幕外壳，但保留每一幕内部的正文；在完整解析和精简正文中都生效。
+    function stripActCurtainTags(text) {
+        return String(text || "").replace(/<\\/?act_curtain\\b[^>]*>/gi, "");
+    }
+
     function extractCachedText(raw) {
         let out = extractCachedTextBase(raw);
         try {
@@ -399,6 +404,9 @@
     function parse(raw, options = {}) {
         const filter = Object.assign({}, defaults, options.filter || {});
         let result = extractCachedText(raw);
+        if (result.parsed && /<\\/?act_curtain\\b/i.test(result.text)) {
+            result = Object.assign({}, result, { text: stripActCurtainTags(result.text), format: result.format + "+curtain" });
+        }
         if (options.reflow && result.parsed) {
             try { const fixed = restoreBreaks(result.text); if (fixed !== result.text) result = Object.assign({}, result, { text: fixed, format: result.format + "+fmt", reflowed: true }); } catch (_) {}
         }
@@ -408,5 +416,5 @@
         if (!text.trim()) return Object.assign({}, result, { rawLength, filtered: false });
         return Object.assign({}, result, { text, rawLength, filtered: true });
     }
-    root.OvoParser = { parse, extractCachedText, extractCachedTextBase, unwrapSegmentJson, restoreBreaks, applyFilter, defaults };
+    root.OvoParser = { parse, extractCachedText, extractCachedTextBase, unwrapSegmentJson, restoreBreaks, applyFilter, stripActCurtainTags, defaults };
 })(typeof window !== "undefined" ? window : globalThis);
