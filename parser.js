@@ -272,7 +272,12 @@
         const closeIndex = source.indexOf("</content>", bodyStart);
         if (closeIndex < 0) return source;
         const body = source.slice(bodyStart, closeIndex)
-            .replace(/(?:[ \t\u3000]*\r?\n){3,}[ \t\u3000]*/g, "\n\n");
+            .replace(/\r\n?/g, "\n")
+            .replace(/(?:[ \t\u3000]*\n){3,}[ \t\u3000]*/g, "\n\n")
+            .trim()
+            .split(/\n[ \t\u3000]*\n+/)
+            .map(paragraph => "　　" + paragraph.replace(/^[ \t\u3000]+/, ""))
+            .join("\n\n");
         return source.slice(0, bodyStart) + body + source.slice(closeIndex);
     }
 
