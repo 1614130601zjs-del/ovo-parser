@@ -278,11 +278,12 @@
 
         const body = source.slice(bodyStart, closeIndex)
             .replace(/\r\n?/g, "\n")
-            // 先清除只含半角/全角空格的整行，避免它们打断连续空行识别。
+            // 删除只含空格的行，再把任意数量的连续空行压成恰好一个空行。
             .replace(/^[ \t\u3000]+$/gm, "")
             .trim()
-            // 空行数量不再影响段落结构：每段之间固定一个空行。
-            .split(/\n[ \t\u3000]*\n+/)
+            .replace(/\n{3,}/g, "\n\n")
+            // 只在真正的段落边界补统一缩进，不改动段内单换行。
+            .split("\n\n")
             .map(paragraph => paragraph.trim())
             .filter(Boolean)
             .map(paragraph => "　　" + paragraph.replace(/^[ \t\u3000]+/, ""))
