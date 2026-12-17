@@ -469,7 +469,9 @@
         }
         const rawLength = result.text.length;
         if (!result.parsed || !filter.enabled) return Object.assign({}, result, { rawLength, filtered: false });
-        const text = applyFilter(result.text, filter);
+        let text = applyFilter(result.text, filter);
+        // 标签过滤可能再次留下空白行；最终输出前再对 content 正文统一收敛一次。
+        text = normalizeContentParagraphSpacing(text);
         if (!text.trim()) return Object.assign({}, result, { rawLength, filtered: false });
         return Object.assign({}, result, { text, rawLength, filtered: true });
     }
