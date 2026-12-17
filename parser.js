@@ -261,6 +261,21 @@
         // 去掉残留的孤立幕标签，不压缩正文内部的自然段落。
         return output.replace(/<\/?act_curtain\b[^>]*>/gi, "");
     }
+    // 只规范 <content> 正文内部的空行：段落之间最多保留一个空行。
+    // 兼容空白行中的全角空格，正文外的思维链/状态栏/生图模块保持原样。
+    function normalizeContentParagraphSpacing(text) {
+        const source = String(text || "");
+        const openRe = /<content\b[^>]*>/i;
+        const open = openRe.exec(source);
+        if (!open) return source;
+        const bodyStart = open.index + open[0].length;
+        const closeIndex = source.indexOf("</content>", bodyStart);
+        if (closeIndex < 0) return source;
+        const body = source.slice(bodyStart, closeIndex)
+            .replace(/(?:[ \t\u3000]*\r?\n){3,}[ \t\u3000]*/g, "\n\n");
+        return source.slice(0, bodyStart) + body + source.slice(closeIndex);
+    }
+
     function extractCachedText(raw) {
         let out = extractCachedTextBase(raw);
         try {
@@ -429,6 +444,12 @@
         }
         if (options.reflow && result.parsed) {
             try { const fixed = restoreBreaks(result.text); if (fixed !== result.text) result = Object.assign({}, result, { text: fixed, format: result.format + "+fmt", reflowed: true }); } catch (_) {}
+        }
+        if (result.parsed) {
+            const normalized = normalizeContentParagraphSpacing(result.text);
+            if (normalized !== result.text) {
+                result = Object.assign({}, result, { text: normalized, format: result.format + "+paragraphs" });
+            }
         }
         const rawLength = result.text.length;
         if (!result.parsed || !filter.enabled) return Object.assign({}, result, { rawLength, filtered: false });
