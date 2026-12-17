@@ -109,6 +109,12 @@
             return { text: recovered.join(""), parsed: true, format: "aistudio-wire-partial" };
         }
 
+        // OVO / SillyTavern 有时交付的已经是解包后的纯文本，而非 Gemini JSON。
+        // 识别外层 act_curtain 及其内部结构标签，直接将整段文本交给后续过滤器。
+        if (/<(?:act_curtain|story-record|content|ActionChoices|xjw_status|xxs_postscript|imgthink)\b/i.test(source)) {
+            return { text: original, parsed: true, format: "ovo-plain-text" };
+        }
+
         return { text: original, parsed: false, format: "raw" };
     }
 
