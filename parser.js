@@ -242,21 +242,24 @@
     // 去掉 OVO 分幕外壳。每幕内部的首尾空白属于标签排版，不应残留在幕间；
     // 将连续分幕先分别取出并清理边缘空白，再用一个普通段落间距连接。
     // 幕内正文的自然段落换行保持不变。
+    // 分幕标签自身上下各带一处分段；移除标签及其边缘空白，不额外制造段落间距。
+    // 段与段之间的换行由正文原有分段逻辑负责，因此这里直接拼接清理后的幕内容。
     function stripActCurtainTags(text) {
-        return String(text || "").replace(
-            /<act_curtain\b[^>]*>[\s\S]*?<\/act_curtain\s*>(?:[ \t\r\n\u3000]*<act_curtain\b[^>]*>[\s\S]*?<\/act_curtain\s*>)*/gi,
-            run => {
-                const blocks = [];
-                const blockRe = /<act_curtain\b[^>]*>([\s\S]*?)<\/act_curtain\s*>/gi;
-                let match;
-                while ((match = blockRe.exec(run))) {
-                    const body = match[1].trim();
-                    if (body) blocks.push(body);
-                }
-                return blocks.join("\n\n");
-            }
-        ).replace(/<\/?act_curtain\b[^>]*>/gi, "")
-         .replace(/(?:[ \t\u3000]*\r?\n){3,}[ \t\u3000]*/g, "\n\n");
+        const source = String(text || "");
+        const curtainRe = /<act_curtain\b[^>]*>([\s\S]*?)<\/act_curtain\s*>/gi;
+        let output = "";
+        let lastIndex = 0;
+        let match;
+        while ((match = curtainRe.exec(source))) {
+            // 保留幕外内容；只去掉紧贴幕标签的边缘空白。
+            output += source.slice(lastIndex, match.index);
+            const body = match[1].replace(/^[ \t\r\n\u3000]+|[ \t\r\n\u3000]+$/g, "");
+            output += body;
+            lastIndex = curtainRe.lastIndex;
+        }
+        output += source.slice(lastIndex);
+        // 去掉残留的孤立幕标签，不压缩正文内部的自然段落。
+        return output.replace(/<\/?act_curtain\b[^>]*>/gi, "");
     }
     function extractCachedText(raw) {
         let out = extractCachedTextBase(raw);
