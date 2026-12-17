@@ -241,7 +241,7 @@
 
     // 去掉 OVO 分幕外壳，但保留每一幕内部的正文；在完整解析和精简正文中都生效。
     function stripActCurtainTags(text) {
-        return String(text || "").replace(/<\\/?act_curtain\\b[^>]*>/gi, "");
+        return String(text || "").replace(/<\/?act_curtain\b[^>]*>/gi, "");
     }
 
     function extractCachedText(raw) {
@@ -404,7 +404,7 @@
     function parse(raw, options = {}) {
         const filter = Object.assign({}, defaults, options.filter || {});
         let result = extractCachedText(raw);
-        if (result.parsed && /<\\/?act_curtain\\b/i.test(result.text)) {
+        if (result.parsed && /<\/?act_curtain\b/i.test(result.text)) {
             result = Object.assign({}, result, { text: stripActCurtainTags(result.text), format: result.format + "+curtain" });
         }
         if (options.reflow && result.parsed) {
