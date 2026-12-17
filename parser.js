@@ -286,7 +286,6 @@
             .split("\n\n")
             .map(paragraph => paragraph.trim())
             .filter(Boolean)
-            .map(paragraph => "　　" + paragraph.replace(/^[ \t\u3000]+/, ""))
             .join("\n\n");
 
         return source.slice(0, bodyStart) + "\n" + body + "\n" + source.slice(closeIndex);
