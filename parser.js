@@ -246,7 +246,7 @@
     // 段与段之间的换行由正文原有分段逻辑负责，因此这里直接拼接清理后的幕内容。
     function stripActCurtainTags(text) {
         const source = String(text || "");
-        const curtainRe = /<act_curtain\\b[^>]*>([\\s\\S]*?)<\\/act_curtain\\s*>/gi;
+        const curtainRe = /<act_curtain\b[^>]*>([\s\S]*?)<\/act_curtain\s*>/gi;
         let output = "";
         let lastIndex = 0;
         let hasPreviousCurtain = false;
@@ -256,14 +256,14 @@
             // 两个分幕块之间如果只有空白，说明这是幕标签自身留下的分段；
             // 直接丢弃，不把原幕位置的换行带进最终正文。
             if (!hasPreviousCurtain || gap.trim()) output += gap;
-            const body = match[1].replace(/^[ \\t\\r\\n\\u3000]+|[ \\t\\r\\n\\u3000]+$/g, "");
+            const body = match[1].replace(/^[ \t\r\n\u3000]+|[ \t\r\n\u3000]+$/g, "");
             output += body;
             lastIndex = curtainRe.lastIndex;
             hasPreviousCurtain = true;
         }
         output += source.slice(lastIndex);
         // 去掉残留的孤立幕标签，不压缩幕内正文的自然段落。
-        return output.replace(/<\\/?act_curtain\\b[^>]*>/gi, "");
+        return output.replace(/<\/?act_curtain\b[^>]*>/gi, "");
     }
     // 只规范 <content> 正文内部的空行：段落之间最多保留一个空行。
     // 兼容空白行中的全角空格，正文外的思维链/状态栏/生图模块保持原样。
